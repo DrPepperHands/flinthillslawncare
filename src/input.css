@@ -1,45 +1,100 @@
 @import "tailwindcss";
 
-/* Your custom theme (this replaces the old tailwind.config object) */
+/*
+  Flint Hills Lawn Care — design tokens
+  Concept: hi-vis lime (#CEFB2C) is treated like safety gear — only on dark
+  ground, or as a solid field carrying dark text. Never as text on light ground.
+*/
 @theme {
-  /* Colors from your original config */
-  --color-prairie-900: #1F2A1D;
-  --color-prairie-700: #33452C;
-  --color-sage-600: #5C7A52;
-  --color-sage-500: #6E8C63;
-  --color-limestone-100: #EFEAE0;
-  --color-paper: #FBFAF6;
-  --color-sunflower-500: #CEFB2C;
-  --color-clay-700: #8A4B2F;
+  /* Core palette */
+  --color-hivis: #CEFB2C;          /* brand lime — fills, CTAs, signature stripe */
+  --color-bluestem-900: #12372A;   /* ink + dark sections (big bluestem prairie grass) */
+  --color-bluestem-700: #1E4D3C;   /* hover / dividers on dark */
+  --color-shoot: #4D6A00;          /* lime's dark sibling for accents on light ground (5.5:1) */
+  --color-chalk: #F1F3EC;          /* page ground — cool Flint Hills limestone */
+  --color-stem: #4B5D54;           /* secondary text on light (6.3:1) */
+  --color-rule: #D8DDD1;           /* hairlines, input borders */
+  --color-alert: #B3261E;          /* form errors only */
 
-  /* Fonts */
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* Type: one family, two widths */
+  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, sans-serif;
 
-  /* Text sizes
-  --text-4xl: 2.5rem;  default is ~2.5rem */
+  --shadow-lift: 0 18px 40px -18px rgba(18, 55, 42, 0.45);
 
-  /* Shadows */
-  --shadow-soft: 0 2px 8px rgba(31, 42, 29, 0.06);
-  --shadow-lift: 0 8px 24px rgba(31, 42, 29, 0.08);
+  --radius-photo: 10px;
 
-  /* Border radius */
-  --radius-hero: 20px;
-
-  /* Max width */
-  --max-width-prose: 72ch;
-  --max-width-prose-sm: 52ch;
+  --container-prose: 62ch;
+  --container-prose-sm: 50ch;
 }
 
-/* Optional: base heading styles (easy place to tweak sizes) */
 @layer base {
-  h1 {
-    @apply font-display font-semibold leading-tight;
+  html { scroll-behavior: smooth; }
+  body {
+    font-stretch: 100%;
+    font-size: 1.0625rem;           /* 17px body */
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
   }
-  h2 {
-    @apply font-display font-semibold leading-tight;
+
+  /* Display type: expanded + heavy, like lettering on a mower deck or truck door */
+  h1, h2, h3, .display {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
-  h3 {
-    @apply font-display font-semibold;
+  h1 { font-size: clamp(2.375rem, 1.2rem + 4.2vw, 4.25rem); line-height: 0.98; }
+  h2 { font-size: clamp(1.875rem, 1.2rem + 2.2vw, 3rem); line-height: 1.04; }
+  h3 { font-size: 1.3125rem; line-height: 1.2; font-stretch: 112%; font-weight: 700; letter-spacing: -0.005em; }
+
+  p { text-wrap: pretty; }
+
+  a:focus-visible, button:focus-visible, input:focus-visible,
+  textarea:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--color-hivis);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-bluestem-900);
+    border-radius: 6px;
+  }
+
+  ::selection { background: var(--color-hivis); color: var(--color-bluestem-900); }
+}
+
+@layer components {
+  /* Primary action: always hi-vis with bluestem text (~10:1) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 48px; padding: .75rem 1.5rem; border-radius: 9999px;
+    font-weight: 700; font-stretch: 108%; font-size: 1rem; line-height: 1;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .btn-hivis { background: var(--color-hivis); color: var(--color-bluestem-900); }
+  .btn-hivis:hover { background: #DBFF5C; }
+  /* On light ground the lime edge needs definition */
+  .btn-hivis.on-light { box-shadow: inset 0 0 0 1.5px var(--color-bluestem-900); }
+  .btn-ghost-dark { color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+  .btn-ghost-dark:hover { box-shadow: inset 0 0 0 2px #fff; background: rgba(255,255,255,.08); }
+  .btn-ghost-light { color: var(--color-bluestem-900); box-shadow: inset 0 0 0 2px var(--color-bluestem-900); }
+  .btn-ghost-light:hover { background: var(--color-bluestem-900); color: #fff; }
+
+  .field {
+    width: 100%; min-height: 48px; border-radius: 8px;
+    border: 1.5px solid var(--color-rule); background: #fff;
+    padding: .625rem .875rem; font-size: 1rem; color: var(--color-bluestem-900);
+  }
+  .field:focus { border-color: var(--color-bluestem-900); }
+  .field[aria-invalid="true"] { border-color: var(--color-alert); }
+
+  /* Signature: the hi-vis stripe. Draws across once on load, like a first mowing pass. */
+  .hivis-stripe { transform-origin: left center; animation: stripe-in .8s cubic-bezier(.2,.7,.2,1) .15s both; }
+  .hivis-stripe > * { animation: stripe-text .4s ease-out .7s both; }
+  @keyframes stripe-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes stripe-text { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hivis-stripe, .hivis-stripe > * { animation: none; }
   }
 }
