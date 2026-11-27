@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Don't generate utilities from Claude skill docs */
+@source not "../.claude";
+@source not "../skills-lock.json";
+
 /*
   Flint Hills Lawn Care — design tokens
   Concept: hi-vis lime (#CEFB2C) is treated like safety gear — only on dark
@@ -23,6 +27,9 @@
   --shadow-lift: 0 18px 40px -18px rgba(18, 55, 42, 0.45);
 
   --radius-photo: 10px;
+
+  /* Motion: strong ease-out for UI responses (overrides Tailwind's default ease-out) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --container-prose: 62ch;
   --container-prose-sm: 50ch;
@@ -68,8 +75,12 @@
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     min-height: 48px; padding: .75rem 1.5rem; border-radius: 9999px;
     font-weight: 700; font-stretch: 108%; font-size: 1rem; line-height: 1;
-    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease,
+                transform 160ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
   }
+  /* Press feedback (iOS needs the touchstart listener in index.html for :active to fire) */
+  .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn-hivis { background: var(--color-hivis); color: var(--color-bluestem-900); }
   .btn-hivis:hover { background: #DBFF5C; }
   /* On light ground the lime edge needs definition */
@@ -87,6 +98,29 @@
   .field:focus { border-color: var(--color-bluestem-900); }
   .field[aria-invalid="true"] { border-color: var(--color-alert); }
 
+  /* Form errors + status: ease in instead of popping (entry from display:none via @starting-style) */
+  .err, #formStatus { transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+  @starting-style {
+    .err, #formStatus { opacity: 0; transform: translateY(-4px); }
+  }
+
+  /* Mobile menu: height opens via grid rows, contents fade/settle. `.instant` skips it on link tap. */
+  .mobile-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 160ms var(--ease-out); }
+  .mobile-menu[data-open] { grid-template-rows: 1fr; transition-duration: 220ms; }
+  .mobile-menu > div { min-height: 0; overflow: hidden; }
+  .mobile-menu ul {
+    opacity: 0; transform: translateY(-4px);
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .mobile-menu[data-open] ul { opacity: 1; transform: none; transition-duration: 180ms; }
+  .mobile-menu.instant, .mobile-menu.instant ul { transition: none; }
+
+  /* Menu button: hamburger ⇄ X crossfade, driven by aria-expanded */
+  .menu-icon { transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+  .menu-btn .menu-icon-close,
+  .menu-btn[aria-expanded="true"] .menu-icon-open { opacity: 0; transform: scale(0.9); }
+  .menu-btn[aria-expanded="true"] .menu-icon-close { opacity: 1; transform: none; }
+
   /* Signature: the hi-vis stripe. Draws across once on load, like a first mowing pass. */
   .hivis-stripe { transform-origin: left center; animation: stripe-in .8s cubic-bezier(.2,.7,.2,1) .15s both; }
   .hivis-stripe > * { animation: stripe-text .4s ease-out .7s both; }
@@ -96,5 +130,14 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .hivis-stripe, .hivis-stripe > * { animation: none; }
+
+    /* Gentler, not zero: keep fades, drop movement */
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .mobile-menu { transition: none; }
+    .mobile-menu ul, .mobile-menu[data-open] ul { transform: none; }
+    .menu-btn .menu-icon, .menu-btn[aria-expanded] .menu-icon { transform: none; }
+    @starting-style {
+      .err, #formStatus { transform: none; }
+    }
   }
 }

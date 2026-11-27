@@ -40,14 +40,18 @@
           (316) 364-3913
         </a>
         <a href="#estimate" class="btn btn-hivis on-light !min-h-[40px] !px-4 !py-2 !text-[0.9375rem]">Free estimate</a>
-        <button id="menuBtn" class="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button id="menuBtn" class="menu-btn md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <span class="grid" aria-hidden="true">
+            <svg class="menu-icon menu-icon-open col-start-1 row-start-1 w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="menu-icon menu-icon-close col-start-1 row-start-1 w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </span>
         </button>
       </div>
     </div>
 
-    <div id="mobileMenu" class="md:hidden hidden pb-4">
-      <ul class="flex flex-col text-base font-medium">
+    <div id="mobileMenu" class="mobile-menu md:hidden" inert>
+     <div>
+      <ul class="flex flex-col text-base font-medium pb-4">
         <li><a href="#services" class="block px-2 py-3 rounded-lg hover:bg-white">Services</a></li>
         <li><a href="#work" class="block px-2 py-3 rounded-lg hover:bg-white">Our work</a></li>
         <li><a href="#about" class="block px-2 py-3 rounded-lg hover:bg-white">About</a></li>
@@ -55,6 +59,7 @@
         <li><a href="#reviews" class="block px-2 py-3 rounded-lg hover:bg-white">Reviews</a></li>
         <li><a href="tel:+13163643913" class="block px-2 py-3 rounded-lg hover:bg-white font-semibold">Call (316) 364-3913</a></li>
       </ul>
+     </div>
     </div>
   </nav>
 </header>
@@ -423,16 +428,26 @@
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  // iOS Safari only applies :active (button press feedback) when a touchstart listener exists
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
   // Mobile menu
   const menuBtn = document.getElementById('menuBtn');
   const mobileMenu = document.getElementById('mobileMenu');
-  const setMenu = (open) => {
-    mobileMenu.classList.toggle('hidden', !open);
+  const setMenu = (open, { instant = false } = {}) => {
+    if (instant) mobileMenu.classList.add('instant');
+    mobileMenu.toggleAttribute('data-open', open);
+    mobileMenu.inert = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (instant) {
+      void mobileMenu.offsetHeight; // commit the snapped state before re-enabling transitions
+      mobileMenu.classList.remove('instant');
+    }
   };
-  menuBtn.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
-  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  menuBtn.addEventListener('click', () => setMenu(!mobileMenu.hasAttribute('data-open')));
+  // Link tap: snap shut so the closing motion doesn't fight the anchor scroll
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false, { instant: true })));
 
   // Form: validate on blur, then on submit
   const form = document.querySelector('form[name="estimate"]');

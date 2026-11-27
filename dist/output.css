@@ -30,6 +30,7 @@
     --leading-tight: 1.25;
     --leading-relaxed: 1.625;
     --radius-lg: 0.5rem;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --animate-spin: spin 1s linear infinite;
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
@@ -247,8 +248,14 @@
   .col-span-2 {
     grid-column: span 2 / span 2;
   }
+  .col-start-1 {
+    grid-column-start: 1;
+  }
   .row-span-2 {
     grid-row: span 2 / span 2;
+  }
+  .row-start-1 {
+    grid-row-start: 1;
   }
   .mx-auto {
     margin-inline: auto;
@@ -1120,7 +1127,11 @@
     font-stretch: 108%;
     font-size: 1rem;
     line-height: 1;
-    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform 160ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .btn-hivis {
     background: var(--color-hivis);
@@ -1164,6 +1175,52 @@
   .field[aria-invalid="true"] {
     border-color: var(--color-alert);
   }
+  .err, #formStatus {
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+  @starting-style {
+    .err, #formStatus {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .mobile-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 160ms var(--ease-out);
+  }
+  .mobile-menu[data-open] {
+    grid-template-rows: 1fr;
+    transition-duration: 220ms;
+  }
+  .mobile-menu > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .mobile-menu ul {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .mobile-menu[data-open] ul {
+    opacity: 1;
+    transform: none;
+    transition-duration: 180ms;
+  }
+  .mobile-menu.instant, .mobile-menu.instant ul {
+    transition: none;
+  }
+  .menu-icon {
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+  .menu-btn .menu-icon-close, .menu-btn[aria-expanded="true"] .menu-icon-open {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  .menu-btn[aria-expanded="true"] .menu-icon-close {
+    opacity: 1;
+    transform: none;
+  }
   .hivis-stripe {
     transform-origin: left center;
     animation: stripe-in .8s cubic-bezier(.2,.7,.2,1) .15s both;
@@ -1193,6 +1250,23 @@
     }
     .hivis-stripe, .hivis-stripe > * {
       animation: none;
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .mobile-menu {
+      transition: none;
+    }
+    .mobile-menu ul, .mobile-menu[data-open] ul {
+      transform: none;
+    }
+    .menu-btn .menu-icon, .menu-btn[aria-expanded] .menu-icon {
+      transform: none;
+    }
+    @starting-style {
+      .err, #formStatus {
+        transform: none;
+      }
     }
   }
 }
